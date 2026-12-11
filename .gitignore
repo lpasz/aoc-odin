@@ -1,0 +1,11 @@
+# Odin build artifacts
+*.bin
+*.o
+*.obj
+*.out
+*.exe
+*.pdb
+*.dSYM/
+
+# macOS
+.DS_Store

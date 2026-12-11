@@ -1,10 +1,7 @@
 package day02
 
-import "core:container/priority_queue"
-import "core:fmt"
 import "core:os"
 import "core:slice"
-import "core:strconv"
 import "core:strings"
 import "core:testing"
 import "core:unicode/utf8"
@@ -30,7 +27,6 @@ sort_by :: proc(a, b: rune) -> bool {
 	return ia > ib
 }
 
-
 solve :: proc(data: string) -> (int, int) {
 	r1 := Repeat {
 		pat     = repeating,
@@ -45,9 +41,7 @@ solve :: proc(data: string) -> (int, int) {
 				break
 			}
 		}
-
 	}
-
 
 	runes, _ := utf8.string_to_runes(data)
 	defer delete(runes)
@@ -65,7 +59,6 @@ solve :: proc(data: string) -> (int, int) {
 				break
 			}
 		}
-
 	}
 
 	return r1.total, r2.total
@@ -73,11 +66,11 @@ solve :: proc(data: string) -> (int, int) {
 
 @(test)
 test :: proc(t: ^testing.T) {
-	data, _ := os.read_entire_file("./day02/input.txt", context.allocator)
+	input := #directory + "/../../assets/aoc26/day02/input.txt"
+	data, _ := os.read_entire_file(input, context.allocator)
 	defer delete(data)
 
 	p1, p2 := solve(string(data))
 	testing.expect_value(t, p1, 3963)
 	testing.expect_value(t, p2, 6427)
-
 }
