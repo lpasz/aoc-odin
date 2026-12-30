@@ -12,17 +12,16 @@ Repeat :: struct {
 }
 
 next_until :: proc(r: ^Repeat, color: rune) {
-	for next in next(r) {
-		if color == next {
+	for {
+		r.current = (r.current + 1) % len(r.pat)
+		r.total += 1
+		if color == r.pat[r.current] {
 			break
 		}
 	}
 }
 
 next :: proc(r: ^Repeat) -> (v: rune, ok: bool) {
-	r.current = (r.current + 1) % len(r.pat)
-	r.total += 1
-	v = r.pat[r.current]
 	return v, true
 }
 
@@ -40,12 +39,6 @@ solve :: proc(data: string) -> (int, int) {
 		next_until(&r1, current)
 	}
 
-	counts := make(map[rune]int)
-	defer delete(counts)
-	for r in data {
-		counts[r] += 1
-	}
-
 	r2 := Repeat {
 		pat     = repeating,
 		current = 0,
@@ -53,8 +46,10 @@ solve :: proc(data: string) -> (int, int) {
 	}
 
 	for color in order {
-		for _ in 1 ..= counts[color] {
-			next_until(&r2, color)
+		for c in data {
+			if c == color {
+				next_until(&r2, color)
+			}
 		}
 	}
 
