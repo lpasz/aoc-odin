@@ -1,12 +1,9 @@
 package day02
 
 import "core:os"
-import "core:slice"
 import "core:strings"
 import "core:testing"
-import "core:unicode/utf8"
 
-order :: []rune{'o', 'y', 'g', 'b', 'v', 'r'}
 repeating :: []rune{'r', 'o', 'y', 'g', 'b', 'v'}
 Repeat :: struct {
 	pat:     []rune,
@@ -14,50 +11,50 @@ Repeat :: struct {
 	total:   int,
 }
 
+next_until :: proc(r: ^Repeat, color: rune) {
+	for next in next(r) {
+		if color == next {
+			break
+		}
+	}
+}
+
 next :: proc(r: ^Repeat) -> (v: rune, ok: bool) {
-	v = r.pat[r.current]
 	r.current = (r.current + 1) % len(r.pat)
 	r.total += 1
+	v = r.pat[r.current]
 	return v, true
 }
 
-sort_by :: proc(a, b: rune) -> bool {
-	ia, _ab := slice.linear_search(order, a)
-	ib, _bb := slice.linear_search(order, b)
-	return ia > ib
-}
+order :: "rvbgyo"
 
 solve :: proc(data: string) -> (int, int) {
 	r1 := Repeat {
 		pat     = repeating,
-		current = 1,
+		current = 0,
 		total   = 0,
 	}
 
 	data := strings.trim_space(data)
 	for current in data {
-		for next in next(&r1) {
-			if current == next {
-				break
-			}
-		}
+		next_until(&r1, current)
 	}
 
-	runes, _ := utf8.string_to_runes(data)
-	defer delete(runes)
-	slice.sort_by(runes, sort_by)
+	counts := make(map[rune]int)
+	defer delete(counts)
+	for r in data {
+		counts[r] += 1
+	}
 
 	r2 := Repeat {
 		pat     = repeating,
-		current = 1,
+		current = 0,
 		total   = 0,
 	}
 
-	for current in runes {
-		for next in next(&r2) {
-			if current == next {
-				break
-			}
+	for color in order {
+		for _ in 1 ..= counts[color] {
+			next_until(&r2, color)
 		}
 	}
 
@@ -65,8 +62,30 @@ solve :: proc(data: string) -> (int, int) {
 }
 
 @(test)
-test :: proc(t: ^testing.T) {
-	path := #directory + "/../../assets/aoc26/day02/example.txt"
+test_part1_examples :: proc(t: ^testing.T) {
+	p1, _ := solve("obbvb")
+	testing.expect_value(t, p1, 16)
+	p1, _ = solve("roygbv")
+	testing.expect_value(t, p1, 11)
+	p1, _ = solve("vbgyor")
+	testing.expect_value(t, p1, 30)
+	p1, _ = solve("vvvvvv")
+	testing.expect_value(t, p1, 35)
+}
+
+@(test)
+test_part2_examples :: proc(t: ^testing.T) {
+	_, p2 := solve("vrvbvg")
+	testing.expect_value(t, p2, 33)
+	_, p2 = solve("groovyyoyo")
+	testing.expect_value(t, p2, 55)
+	_, p2 = solve("roygbvroygbvroygbv")
+	testing.expect_value(t, p2, 103)
+}
+
+@(test)
+test_input :: proc(t: ^testing.T) {
+	path := #directory + "/../../assets/aoc26/day02/input.txt"
 	data, _ := os.read_entire_file(path, context.allocator)
 	defer delete(data)
 
