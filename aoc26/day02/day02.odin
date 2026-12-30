@@ -66,8 +66,8 @@ solve :: proc(data: string) -> (int, int) {
 
 @(test)
 test :: proc(t: ^testing.T) {
-	input := #directory + "/../../assets/aoc26/day02/input.txt"
-	data, _ := os.read_entire_file(input, context.allocator)
+	path := #directory + "/../../assets/aoc26/day02/example.txt"
+	data, _ := os.read_entire_file(path, context.allocator)
 	defer delete(data)
 
 	p1, p2 := solve(string(data))

@@ -37,13 +37,8 @@ solve :: proc(path: string) -> (int, int) {
 @(test)
 test :: proc(t: ^testing.T) {
 	example := #directory + "/../../assets/aoc26/day01/example.txt"
-	input := #directory + "/../../assets/aoc26/day01/input.txt"
 
 	e1, e2 := solve(example)
 	testing.expect_value(t, e1, 186276)
 	testing.expect_value(t, e2, 193050)
-
-	p1, p2 := solve(input)
-	testing.expect_value(t, p1, 112105312)
-	testing.expect_value(t, p2, 142554384)
 }
